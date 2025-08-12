@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Export — Digital Wound Tracker</title>
+  <style>
+    :root { --ink:#111827; --muted:#6b7280; }
+    body { font-family: system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif; color: var(--ink); margin: 0; padding: 24px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    h1 { font-size: 18px; margin:0; }
+    .muted { color: var(--muted); }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { border:1px solid #e5e7eb; border-radius:12px; padding:12px; margin-bottom:12px; }
+    img { max-width:100%; border-radius:8px; border:1px solid #e5e7eb; }
+    .two { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media print { header button { display:none; } body { padding: 0.5in; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Wound Report</h1>
+  <div class="muted" id="ts"></div>
+  <button onclick="window.print()">Print / Save as PDF</button>
+</header>
+
+<section class="card">
+  <div class="grid">
+    <div><strong>Patient</strong>: <span id="patientName"></span></div>
+    <div><strong>MRN</strong>: <span id="mrn"></span></div>
+    <div><strong>Site</strong>: <span id="site"></span></div>
+    <div><strong>Etiology</strong>: <span id="etiology"></span></div>
+  </div>
+</section>
+
+<section class="card two">
+  <div>
+    <h3>Image</h3>
+    <img id="img1" alt="Image with overlay">
+  </div>
+  <div>
+    <h3>Measurements</h3>
+    <div><strong>Area</strong>: <span id="area"></span></div>
+    <div><strong>Length (OBB)</strong>: <span id="length"></span></div>
+    <div><strong>Width (OBB)</strong>: <span id="width"></span></div>
+    <div><strong>Pixels</strong>: <span id="pix"></span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Clinical Notes</h3>
+  <div class="grid">
+    <div><strong>Depth</strong>: <span id="depth"></span></div>
+    <div><strong>Undermining/Tunneling</strong>: <span id="undermine"></span></div>
+    <div><strong>Exudate</strong>: <span id="exudate"></span></div>
+    <div><strong>Periwound</strong>: <span id="periwound"></span></div>
+    <div><strong>Pain</strong>: <span id="pain"></span></div>
+  </div>
+  <div><strong>Wound Description</strong>: <div id="woundDesc"></div></div>
+  <div style="margin-top:8px;">
+    <strong>Plan</strong>: <div id="plan"></div>
+  </div>
+</section>
+
+<script>
+  const data = sessionStorage.getItem('exportState');
+  if (!data) {
+    document.body.innerHTML = '<p>Nothing to export. Go back and capture an image first.</p>';
+  } else {
+    const s = JSON.parse(data);
+    document.getElementById('ts').textContent = new Date(s.ts).toLocaleString();
+    document.getElementById('patientName').textContent = s.patientName || '—';
+    document.getElementById('mrn').textContent = s.mrn || '—';
+    document.getElementById('site').textContent = s.site || '—';
+    document.getElementById('etiology').textContent = s.etiology || '—';
+    document.getElementById('img1').src = s.overlayDataUrl || '';
+    document.getElementById('area').textContent = s.metrics?.areaText || '—';
+    document.getElementById('length').textContent = s.metrics?.lengthText || '—';
+    document.getElementById('width').textContent = s.metrics?.widthText || '—';
+    document.getElementById('pix').textContent = s.metrics?.pixText || '—';
+    document.getElementById('depth').textContent = s.depthMm || '—';
+    document.getElementById('undermine').textContent = s.undermine || '—';
+    document.getElementById('exudate').textContent = s.exudate || '—';
+    document.getElementById('periwound').textContent = s.periwound || '—';
+    document.getElementById('pain').textContent = s.pain || '—';
+    document.getElementById('woundDesc').textContent = s.woundDesc || '—';
+    document.getElementById('plan').textContent = s.plan || '—';
+  }
+</script>
+</body>
+</html>
